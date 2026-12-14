@@ -1,0 +1,2 @@
+# Working Set runs on Python standard library only.
+# No external dependencies are required.

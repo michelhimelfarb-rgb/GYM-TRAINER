@@ -1,0 +1,16 @@
+# Local secrets and tokens - never upload
+.env
+.whoop/
+.cert/
+.coach/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS
+.DS_Store
+
+# Development artifacts
+.hallmark/

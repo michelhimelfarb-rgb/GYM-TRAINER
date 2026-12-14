@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Working Set, training and diet log</title>
+  <meta name="description" content="A local training and diet log that reads Whoop recovery, adjusts next week’s sets and macros, and reviews a 10-day block with a free AI coach.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111a2b'/%3E%3Crect x='8' y='8' width='16' height='3' fill='%23dcff42'/%3E%3Crect x='8' y='14.5' width='10' height='3' fill='%23f6f7f4'/%3E%3Crect x='8' y='21' width='16' height='3' fill='%23dcff42'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500&family=JetBrains+Mono:wght@500&family=Saira+Condensed:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="app-bar">
+    <div class="container app-bar__inner">
+      <h1 class="wordmark"><a href="#read" aria-label="Working Set, back to the top">Working Set</a></h1>
+      <nav class="app-nav" aria-label="Sections">
+        <a href="#today">Today</a>
+        <a href="#log">Log</a>
+        <a href="#trends">Trends</a>
+        <a href="#plan">Plan</a>
+        <a href="#coach">Coach</a>
+      </nav>
+      <div class="bar-actions">
+        <button class="whoop-chip" id="whoop-chip" type="button" data-action="open-whoop" aria-haspopup="dialog" aria-controls="whoop-dialog">
+          <span class="when-wide">Whoop</span><span class="when-narrow">W</span><span class="whoop-chip__state" id="whoop-chip-state">demo</span>
+        </button>
+        <button class="btn btn--primary" type="button" data-action="log-set">
+          <span class="when-wide">Log set</span><span class="when-narrow">Log</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="read" id="read" aria-labelledby="week-title">
+      <div class="container">
+        <div class="read__head">
+          <h2 id="week-title">Next week</h2>
+          <p class="read__source" id="read-source"></p>
+        </div>
+        <div id="read-body"></div>
+      </div>
+    </section>
+
+    <section class="section" id="today" aria-labelledby="today-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="today-title">Today</h2>
+          <p id="today-date"></p>
+        </div>
+        <div class="today-grid">
+          <section class="panel" aria-labelledby="readiness-title">
+            <div class="panel-head">
+              <h3 id="readiness-title">Readiness</h3>
+              <span class="panel-source" id="readiness-source"></span>
+            </div>
+            <div id="readiness"></div>
+          </section>
+          <section class="panel" aria-labelledby="next-title">
+            <div class="panel-head"><h3 id="next-title">Next session</h3></div>
+            <div id="next-session"></div>
+          </section>
+          <section class="panel" aria-labelledby="intake-title">
+            <div class="panel-head"><h3 id="intake-title">Intake</h3></div>
+            <div id="intake"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="log" aria-labelledby="log-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="log-title">Log</h2>
+          <p>Saved in this browser.</p>
+        </div>
+        <div class="tabs">
+          <div class="tablist" role="tablist" aria-label="Log type">
+            <button class="tab" role="tab" id="tab-sessions" aria-controls="panel-sessions" aria-selected="true" tabindex="0" type="button">Sessions</button>
+            <button class="tab" role="tab" id="tab-meals" aria-controls="panel-meals" aria-selected="false" tabindex="-1" type="button">Meals</button>
+            <button class="tab" role="tab" id="tab-weighins" aria-controls="panel-weighins" aria-selected="false" tabindex="-1" type="button">Weigh-ins</button>
+          </div>
+
+          <section class="tabpanel" id="panel-sessions" role="tabpanel" aria-labelledby="tab-sessions">
+            <div class="log-grid">
+              <form class="log-form" id="session-form" novalidate>
+                <h3>Add a lift</h3>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="s-date">Date</label>
+                    <input id="s-date" name="date" type="date" required>
+                  </div>
+                  <div class="field">
+                    <label for="s-name">Session</label>
+                    <select id="s-name" name="session">
+                      <option>Lower A</option>
+                      <option>Upper A</option>
+                      <option>Lower B</option>
+                      <option>Upper B</option>
+                      <option>Other</option>
+                    </select>
+                  </div>
+                  <div class="field field--wide">
+                    <label for="s-exercise">Lift</label>
+                    <input id="s-exercise" name="exercise" type="text" list="exercise-options" autocomplete="off" placeholder="Back squat" required>
+                    <datalist id="exercise-options"></datalist>
+                  </div>
+                  <div class="field">
+                    <label for="s-sets">Sets</label>
+                    <input id="s-sets" name="sets" type="number" inputmode="numeric" min="1" max="12" step="1" value="4" required>
+                  </div>
+                  <div class="field">
+                    <label for="s-reps">Reps</label>
+                    <input id="s-reps" name="reps" type="number" inputmode="numeric" min="1" max="50" step="1" value="5" required>
+                  </div>
+                  <div class="field">
+                    <label for="s-weight">Load, kg</label>
+                    <input id="s-weight" name="weight" type="number" inputmode="decimal" min="0" max="600" step="0.5" value="100" required>
+                  </div>
+                  <div class="field">
+                    <label for="s-rpe">RPE</label>
+                    <input id="s-rpe" name="rpe" type="number" inputmode="decimal" min="1" max="10" step="0.5" value="8">
+                  </div>
+                </div>
+                <button class="btn btn--outline btn--block" type="submit">Save set</button>
+                <p class="helper" id="session-help">Metric loads. RPE is optional, 1 to 10; it gates the next load step.</p>
+              </form>
+              <div class="table-wrap" id="sessions-wrap"></div>
+            </div>
+            <p class="status" id="sessions-status" aria-live="polite"></p>
+            <div class="whoop-workouts" id="whoop-workouts-wrap" hidden>
+              <div class="whoop-workouts__head">
+                <h3>Whoop workouts</h3>
+                <p class="helper">Synced from the Whoop app.</p>
+              </div>
+              <div id="whoop-workouts"></div>
+            </div>
+          </section>
+
+          <section class="tabpanel" id="panel-meals" role="tabpanel" aria-labelledby="tab-meals" hidden>
+            <div class="log-grid">
+              <form class="log-form" id="meal-form" novalidate>
+                <h3>Add a meal</h3>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="m-date">Date</label>
+                    <input id="m-date" name="date" type="date" required>
+                  </div>
+                  <div class="field">
+                    <label for="m-kcal">Calories</label>
+                    <input id="m-kcal" name="kcal" type="number" inputmode="numeric" min="0" max="4000" step="10" placeholder="650" required>
+                  </div>
+                  <div class="field field--wide">
+                    <label for="m-name">Meal</label>
+                    <input id="m-name" name="meal" type="text" autocomplete="off" placeholder="Chicken rice bowl" required>
+                  </div>
+                  <div class="field field--wide">
+                    <label for="m-protein">Protein, g</label>
+                    <input id="m-protein" name="protein" type="number" inputmode="numeric" min="0" max="400" step="1" placeholder="45" required>
+                  </div>
+                </div>
+                <button class="btn btn--outline btn--block" type="submit">Save meal</button>
+                <p class="helper" id="meal-help">Estimates are fine. Protein drives the diet read.</p>
+              </form>
+              <div class="table-wrap" id="meals-wrap"></div>
+            </div>
+            <p class="status" id="meals-status" aria-live="polite"></p>
+          </section>
+
+          <section class="tabpanel" id="panel-weighins" role="tabpanel" aria-labelledby="tab-weighins" hidden>
+            <div class="log-grid">
+              <form class="log-form" id="weighin-form" novalidate>
+                <h3>Add a weigh-in</h3>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="w-date">Date</label>
+                    <input id="w-date" name="date" type="date" required>
+                  </div>
+                  <div class="field">
+                    <label for="w-weight">Weight, kg</label>
+                    <input id="w-weight" name="weight" type="number" inputmode="decimal" min="30" max="250" step="0.1" placeholder="79.4" required>
+                  </div>
+                </div>
+                <button class="btn btn--outline btn--block" type="submit">Save weigh-in</button>
+                <p class="helper" id="weighin-help">Same morning conditions give the cleanest trend.</p>
+              </form>
+              <div class="table-wrap" id="weighins-wrap"></div>
+            </div>
+            <p class="status" id="weighins-status" aria-live="polite"></p>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="trends" aria-labelledby="trends-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="trends-title">Trends</h2>
+          <p>Six weeks of weight and tonnage, 14 days of protein</p>
+        </div>
+        <div class="trend-grid">
+          <figure class="chart-panel">
+            <h3>Bodyweight</h3>
+            <div class="chart" id="weight-chart"></div>
+            <figcaption id="weight-caption"></figcaption>
+          </figure>
+          <figure class="chart-panel">
+            <h3>Weekly tonnage</h3>
+            <div class="chart" id="tonnage-chart"></div>
+            <figcaption id="tonnage-caption"></figcaption>
+          </figure>
+        </div>
+        <div class="trend-lower">
+          <figure class="chart-panel">
+            <h3>Protein</h3>
+            <div class="chart" id="protein-chart"></div>
+            <figcaption id="protein-caption"></figcaption>
+          </figure>
+          <div class="chart-panel">
+            <h3>Best lifts</h3>
+            <div class="table-wrap" id="lifts-wrap"></div>
+            <p class="caption">Estimated one-rep max from the best set in each window.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="plan" aria-labelledby="plan-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="plan-title">Plan</h2>
+          <div class="plan-controls">
+            <p id="plan-week"></p>
+            <label class="switch">
+              <input type="checkbox" id="auto-adjust" role="switch">
+              <span class="switch-track" aria-hidden="true"></span>
+              <span>Adjust weekly</span>
+            </label>
+          </div>
+        </div>
+        <div class="plan-grid">
+          <div class="plan-table-wrap" id="plan-wrap"></div>
+          <aside class="macro-panel" aria-labelledby="macro-title">
+            <h3 id="macro-title">Daily targets</h3>
+            <div id="macro-wrap"></div>
+            <p class="note" id="plan-note"></p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section coach" id="coach" aria-labelledby="coach-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="coach-title">Entrenador</h2>
+          <p id="coach-model">Comprobando IA</p>
+        </div>
+        <div id="coach-body"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <p class="footer__mark">Working Set</p>
+        <p class="footer__note">Your log stays in this browser. Whoop tokens stay in <code>.whoop</code> on this machine. Not affiliated with Whoop.</p>
+      </div>
+      <nav class="footer__actions" aria-label="Data">
+        <a href="#today">Today</a>
+        <a href="#log">Log</a>
+        <a href="#trends">Trends</a>
+        <a href="#plan">Plan</a>
+        <a href="#coach">Coach</a>
+        <button type="button" data-action="export">Export data</button>
+        <button type="button" data-action="import">Import data</button>
+        <button type="button" data-action="start-fresh">Start fresh</button>
+      </nav>
+    </div>
+  </footer>
+
+  <dialog class="dialog" id="whoop-dialog" aria-labelledby="whoop-title">
+    <div class="dialog__head">
+      <h2 id="whoop-title">Whoop sync</h2>
+      <button class="link-btn" type="button" data-action="close-dialog">Close</button>
+    </div>
+    <div class="dialog__body" id="whoop-body"></div>
+  </dialog>
+
+  <dialog class="dialog" id="fresh-dialog" aria-labelledby="fresh-title">
+    <div class="dialog__head">
+      <h2 id="fresh-title">Start a fresh log</h2>
+      <button class="link-btn" type="button" data-action="close-dialog">Close</button>
+    </div>
+    <div class="dialog__body">
+      <p>This clears every session, meal and weigh-in in this browser, demo or your own. Export first if you want a copy.</p>
+      <p class="note">Demo Whoop days are cleared too. Days imported from a file or synced from Whoop stay in this browser, and the server keeps its token until you disconnect.</p>
+      <div class="dialog__actions">
+        <button class="btn btn--outline" type="button" data-action="close-dialog">Keep the log</button>
+        <button class="btn btn--danger" type="button" data-action="confirm-fresh">Clear and start</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog dialog--quiz" id="quiz-dialog" aria-labelledby="quiz-title">
+    <div class="dialog__head">
+      <h2 id="quiz-title">Configura tu programa</h2>
+      <button class="link-btn" type="button" data-action="close-dialog">Cerrar</button>
+    </div>
+    <form class="quiz-form" id="quiz-form" novalidate>
+      <div class="dialog__body">
+        <p class="quiz-intro">Cinco respuestas definen el split, los ejercicios y las cargas. Si no eliges split, Working Set asigna el que mejor encaja con tus días y tu objetivo.</p>
+        <div class="quiz-grid">
+          <fieldset class="quiz-field quiz-field--wide">
+            <legend>Duración de cada sesión</legend>
+            <div class="choice-set">
+              <label><input type="radio" name="duration" value="30"><span>30 min</span></label>
+              <label><input type="radio" name="duration" value="45"><span>45 min</span></label>
+              <label><input type="radio" name="duration" value="60" checked><span>60 min</span></label>
+              <label><input type="radio" name="duration" value="75"><span>75 min</span></label>
+              <label><input type="radio" name="duration" value="90"><span>90 min</span></label>
+            </div>
+            <p class="helper">Incluye calentamiento y descansos. Más tiempo añade ejercicios, no solo series.</p>
+          </fieldset>
+          <div class="field">
+            <label for="q-goal">Objetivo principal</label>
+            <select id="q-goal" name="goal">
+              <option value="hypertrophy" selected>Hipertrofia</option>
+              <option value="strength">Fuerza</option>
+              <option value="recomp">Recomposición</option>
+              <option value="health">Salud general</option>
+              <option value="sport">Deporte</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="q-days">Días por semana</label>
+            <select id="q-days" name="days">
+              <option value="2">2 días</option>
+              <option value="3">3 días</option>
+              <option value="4" selected>4 días</option>
+              <option value="5">5 días</option>
+              <option value="6">6 días</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="q-split">Split preferido</label>
+            <select id="q-split" name="split">
+              <option value="auto" selected>Sin preferencia</option>
+              <option value="full">Cuerpo completo</option>
+              <option value="upperlower">Torso y pierna</option>
+              <option value="ppl">Push, pull y piernas</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="q-experience">Nivel</label>
+            <select id="q-experience" name="experience">
+              <option value="beginner">Principiante</option>
+              <option value="intermediate" selected>Intermedio</option>
+              <option value="advanced">Avanzado</option>
+            </select>
+          </div>
+        </div>
+        <fieldset class="quiz-weights">
+          <legend>Pesos de trabajo</legend>
+          <p class="helper">Peso que usas en series de 5 a 8 repeticiones. Deja el campo vacío si no lo sabes; se usan cargas base.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="q-squat">Sentadilla, kg</label>
+              <input id="q-squat" name="squat" type="number" inputmode="decimal" min="0" max="400" step="0.5" placeholder="100">
+            </div>
+            <div class="field">
+              <label for="q-bench">Press banca, kg</label>
+              <input id="q-bench" name="bench" type="number" inputmode="decimal" min="0" max="400" step="0.5" placeholder="75">
+            </div>
+            <div class="field">
+              <label for="q-deadlift">Peso muerto, kg</label>
+              <input id="q-deadlift" name="deadlift" type="number" inputmode="decimal" min="0" max="400" step="0.5" placeholder="140">
+            </div>
+            <div class="field">
+              <label for="q-ohp">Press militar, kg</label>
+              <input id="q-ohp" name="ohp" type="number" inputmode="decimal" min="0" max="400" step="0.5" placeholder="42.5">
+            </div>
+            <div class="field">
+              <label for="q-row">Remo con barra, kg</label>
+              <input id="q-row" name="row" type="number" inputmode="decimal" min="0" max="400" step="0.5" placeholder="67.5">
+            </div>
+          </div>
+        </fieldset>
+        <p class="status" id="quiz-status" role="status"></p>
+      </div>
+      <div class="dialog__actions">
+        <button class="btn btn--outline" type="button" data-action="close-dialog">Ahora no</button>
+        <button class="btn btn--primary" type="submit">Crear programa</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input class="visually-hidden" id="import-file" type="file" accept=".json,.csv,application/json,text/csv">
+  <p class="visually-hidden" id="app-status" aria-live="polite"></p>
+</body>
+</html>
